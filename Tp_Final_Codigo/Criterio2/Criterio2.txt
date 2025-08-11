@@ -1,0 +1,77 @@
+========= TUPLAS de 2 =========
+Criterio:
+- "x:=(1,2)" en x se guarda (1,2)
+- No se permiten tuplas anidadas
+- No se permiten tuplas de mas de 2 elementos
+
+SINTAXIS CONCRETA
+—————————————————
+intexp ::= ... | 'fst' intTup | 'snd' intTup 
+
+intTup ::= '(' intexp ',' intexp ')' | 'swap' intTup | var
+
+comm ::= ... | var '::=' intTup
+
+SINTAXIS ABSTRACTA
+——————————————————
+intexp ::= ... | Fst intTup | Snd intTup 
+
+intTup ::= (intexp, intexp) | Swap intTup | var 
+
+comm ::= ... | var ::= intTup
+
+HASKELL
+———————
+
+data IntExp = ... | Fst IntTup | Snd IntTup 
+
+data IntTup = Tup IntExp IntExp | VarTup Variable | Swp intTup
+
+data Comm = ... | LetTup Variable IntTup 
+
+==== FOR ====
+
+SINTAXIS CONCRETA 
+—————————————————
+comm ::= ... | 'for' var 'in' intTup 'do' comm 'end'
+
+SINTAXIS ABSTRACTA
+——————————————————
+
+comm ::= ... | ForIn var intTup comm 
+
+HASKELL
+———————
+
+data Comm = ... | Forin Variable IntTup Comm
+
+=== Reglas de Evaluacion ===
+
+⟨e₁, σ⟩ ⇓inttup (n₁, n₂)    n₁ > n₂
+————————————————————————————————————— FORIN-FINAL
+⟨for x in e do c end, σ⟩ ⇝ ⟨skip, σ⟩
+
+
+⟨e₁, σ⟩ ⇓inttup (n₁, n₂)                                         n₁ ≤ n₂
+—————————————————————————————————————————————————————————————————————————— FORIN RECURSIVO
+⟨for x in e do c end, σ⟩ ⇝ ⟨x := n₁ ; c ; for x in (n₁+1, n₂) do c end, σ⟩
+
+
+⟨e, σ⟩ ⇓inttup (n₁, n₂)
+————————————————————————————————————— ASIGNACION DE TUPLAS
+⟨x ::= e, σ⟩ ⇝ ⟨skip, σ[x ↦ (n₁,n₂)]⟩
+
+
+⟨e, σ⟩ ⇓inttup (n₁, n₂)
+——————————————————————— FST
+⟨fst e, σ⟩ ⇓intexp n₁
+
+
+⟨e, σ⟩ ⇓inttup (n₁, n₂)
+——————————————————————— SND
+⟨snd e, σ⟩ ⇓intexp n₂
+
+
+⟨e, σ⟩ ⇓inttup (n₁, n₂)
+————————————————————————————— SWAP
+⟨swap e, σ⟩ ⇓inttup (n₂, n₁)

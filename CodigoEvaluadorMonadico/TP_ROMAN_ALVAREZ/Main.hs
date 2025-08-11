@@ -1,0 +1,34 @@
+module Main where
+
+import System.Environment (getArgs,getProgName)
+import Parser (parseComm)
+import Preprocesador (preprocesar)
+import Eval
+
+main :: IO ()
+main = do
+  args <- getArgs
+  case args of
+    []      -> printHelp
+    (arg:_) -> run arg
+
+run :: [Char] -> IO ()
+run ifile = do
+    s <- readFile ifile
+    case parseComm ifile s of 
+        Left err -> error ("Error de parsing: " ++ show err)
+        Right comm -> case preprocesar comm of
+            Left errPre -> error ("Error en preprocesador: " ++ errPre)
+            Right comm' -> print (eval comm')
+
+printHelp :: IO ()
+printHelp = do
+  name <- getProgName
+  if name /= "<interactive>"
+    then putStrLn ("Intérprete de LIS (TP4).\n" ++
+                   "Pase como argumento el nombre del archivo a ejecutar.\n" ++
+                   "Por ejemplo: " ++ name ++ " fact.lis\n")
+    else putStrLn ("Intérprete de LIS (TP4) en modo interactivo.\n" ++
+                   "Pase como argumento a la función run " ++
+                   "una cadena con el nombre del archivo a ejecutar.\n" ++
+                   "Por ejemplo: run \"fact.lis\"\n")

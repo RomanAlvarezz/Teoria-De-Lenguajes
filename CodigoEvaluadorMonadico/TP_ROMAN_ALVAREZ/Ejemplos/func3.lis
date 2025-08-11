@@ -1,0 +1,9 @@
+func forfuncion(n){
+    x:=0;
+    for i in (1,3) do
+        x := x + i + n
+    end
+    return x 
+};
+
+a := forfuncion(1)

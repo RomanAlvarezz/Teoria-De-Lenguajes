@@ -1,0 +1,11 @@
+func square(x) {
+    skip
+    return x * x
+};
+
+func cube(y) {
+    skip
+    return y * y * y
+};
+
+a := cube(3)

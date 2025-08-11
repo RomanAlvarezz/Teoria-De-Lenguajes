@@ -1,0 +1,12 @@
+func sumaydoble(a,b){
+    c := a + b;
+    d := doble(c)
+    return d
+};
+
+func doble (n) {
+    e := n*2
+    return e
+};
+
+x := sumaydoble(1,1)

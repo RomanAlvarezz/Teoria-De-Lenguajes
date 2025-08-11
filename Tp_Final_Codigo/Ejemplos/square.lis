@@ -1,0 +1,6 @@
+func square(x) {
+    skip
+    return x * x
+};
+y := square(4);
+a := square(3)

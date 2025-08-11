@@ -1,0 +1,6 @@
+func factorial (N) {
+ans := 1
+return ans
+};
+
+x := factorial(5)

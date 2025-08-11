@@ -1,0 +1,5 @@
+a := (1, 2);
+c := snd a;
+b := swap a;
+d := snd b;
+e := (fst (5,6), snd (7,8))

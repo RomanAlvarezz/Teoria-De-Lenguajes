@@ -1,0 +1,16 @@
+========================== TUPLAS ==========================
+SINTAXIS CONCRETA
+
+comm ::= ... | var '::=' intTup
+
+intExp ::= ... | 'fstInt' intTup | 'sndInt' intTup
+
+intTup ::= '(' intTupElements ')' 
+         | 'swap' intTup 
+         | 'fstTup' intTup 
+         | 'sndTup' intTup 
+         | var
+
+intTupElements ::= intTupElem ',' intTupElements | intTupElem
+
+intTupElem ::= intExp | intTup

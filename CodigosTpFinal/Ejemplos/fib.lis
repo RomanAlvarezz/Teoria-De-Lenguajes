@@ -1,0 +1,24 @@
+func fib(n){
+    if n=1 then ans := 0 else
+        if n=2 | n=3 then ans := 1 else
+            a := 0;
+            b := 1;
+            j := 0;
+            repeat
+                temp := b;
+                b := b + a;
+                a := temp;
+                j := j + 1
+            until j = n-3
+            end;
+        ans := a + b
+        end
+    end
+    return ans
+};
+
+n0 := fib(1);
+n1 := fib(2);
+n2 := fib(3);
+n3 := fib(4);
+n4 := fib(5)

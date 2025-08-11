@@ -1,0 +1,5 @@
+/*FOR comun*/
+n := 0;
+for i in (100,10) do
+  n := n + i
+end

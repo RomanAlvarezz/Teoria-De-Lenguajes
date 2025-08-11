@@ -1,0 +1,6 @@
+func simple (N) {
+    ans := 1
+    return ans
+};
+
+x := simple(5)

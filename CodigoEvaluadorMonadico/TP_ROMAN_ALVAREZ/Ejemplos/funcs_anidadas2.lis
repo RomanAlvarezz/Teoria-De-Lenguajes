@@ -1,0 +1,13 @@
+func sumaydoble(a,b){
+    c := a + b;
+    d := doble(c)
+    return d
+};
+
+func doble (a) {
+    b := a*2
+    return b
+};
+
+a := sumaydoble(3,5);
+y := sumaydoble(2,a)

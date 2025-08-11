@@ -1,0 +1,108 @@
+Criterio "x:=(1,2,3)" en x se guarda 1:
+)FORIN
+
+SINTAXIS CONCRETA
+comm ::= ... | 'for' var 'in' '(' intExp ',' intExp ')' 'do' comm 'end'
+
+SINTAXIS ASBTRACTA
+comm ::= ... | ForIn Variable IntExp IntExp Comm
+
+AST(HASKELL)
+data Comm = ... | ForIn Variable IntExp IntExp Comm
+
+REGLA DE EVALUACION
+
+FORIN FINAL
+⟨e₁, σ⟩ ⇓intexp n₁     ⟨e₂, σ⟩ ⇓intexp n₂     n₁ > n₂
+———————————————————————————————————————————————————————
+⟨for x in (e₁, e₂) do c end, σ⟩ ⇝ ⟨skip, σ⟩
+
+FORIN RECURSIVO
+⟨e₁, σ⟩ ⇓intexp n₁     ⟨e₂, σ⟩ ⇓intexp n₂     n₁ ≤ n₂
+———————————————————————————————————————————————————————————————————————————————
+⟨for x in (e₁, e₂) do c end, σ⟩ ⇝ ⟨x := n₁ ; c ; for x in (n₁+1, n₂) do c end, σ⟩
+
+IMPLEMENTACION EN EVALUADOR
+
+evalComm (ForIn v expInt1 expInt2 c) s = let n1 = evalIntExp expInt1 s
+                                             n2 = evalIntExp expInt2 s
+                                         in if n1 > n2 
+                                               then evalComm Skip s 
+                                               else evalComm (Seq (Let v (Const n1)) (Seq c (ForIn v (Const (n1 + 1)) expInt2 c))) s
+
+)TUPLAS anidadas de N elementos
+
+SINTAXIS CONCRETA
+intExp ::= ... 
+         | '(' intExpList ')'
+         | 'swap' intExp
+         | 'fst' intExp
+         | 'snd' intExp
+         | var
+
+intExpList ::= intExp ',' intExpList | intExp
+
+SINTAXIS ASBTRACTA
+intExp ::= ... 
+         | Tup [IntExp]
+         | Swap IntExp
+         | Fst IntExp
+         | Snd IntExp
+         | Var Variable
+
+AST(HASKELL)
+data IntExp = ...
+  	    | Tup [IntExp]
+            | Swap IntExp
+            | Fst IntExp
+            | Snd IntExp
+            | Var Variable
+
+REGLAS DE EVALUACION
+
+ASIGNACION DE TUPLAS
+⟨e, σ⟩ ⇓intexp (n₁, n₂, ..., nₖ)
+—————————————————————————————
+⟨x := e, σ⟩ ⇝ ⟨skip, σ[x ↦ n₁]⟩
+Se mantiene la original [ASS] para expresiones que son un número.
+
+FST
+⟨e, σ⟩ ⇓intexp (n₁, n₂)
+———————————————————————
+⟨fst e, σ⟩ ⇓intexp n₁
+
+SND
+⟨e, σ⟩ ⇓intexp (n₁, n₂)
+———————————————————————
+⟨snd e, σ⟩ ⇓intexp n₂
+
+SWAP
+⟨e, σ⟩ ⇓intexp (n₁, n₂)
+—————————————————————————————
+⟨swap e, σ⟩ ⇓intexp (n₂, n₁)
+
+IMPLEMENTACION EN EVALUADOR
+
+evalComm (Let var expInt) s = evalComm Skip (update var (evalIntExp expInt s) s)
+evalIntExp (Tup []) estado = error "Tupla vacía no permitida"
+evalIntExp (Tup (x:_)) estado = evalIntExp x estado
+
+evalIntExp (Fst exp) estado =
+  case exp of
+    Tup [e1, e2] -> evalIntExp e1 estado
+    _ -> error "Fst solo se aplica a tuplas de 2 elementos"
+
+evalIntExp (Snd exp) estado =
+  case exp of
+    Tup [e1, e2] -> evalIntExp e2 estado
+    _ -> error "Snd solo se aplica a tuplas de 2 elementos"
+
+evalIntExp (Swap exp) estado =
+  case exp of
+    Tup [e1, e2] -> evalIntExp (Tup [e2, e1]) estado
+    _ -> error "Swap solo se aplica a tuplas de 2 elementos"
+
+ACLARACIONES: En este caso se permiten tuplas anidadas y de mas de 2 elementos. Los comandos 
+FST,SND y SWAP solo se aplican a tuplas de dos elementos. El criterio que vamos a usar es:
+El estado almacena únicamente enteros, y por lo tanto, cuando se evalúan tuplas, sólo se 
+conserva el primer valor de la tupla (por diseño). No es posible usar variables como tuplas.

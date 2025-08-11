@@ -1,0 +1,18 @@
+func sumaycuadruple(a,b){
+    c := a + b;
+    d := cuadruple(c)
+    return d
+};
+
+func doble (a) {
+    b := a*2
+    return b
+};
+
+func cuadruple(a){
+    b := doble(a)
+    return b * 2
+};
+
+q1 := sumaycuadruple(1,1);
+q2 := sumaycuadruple(1,1)

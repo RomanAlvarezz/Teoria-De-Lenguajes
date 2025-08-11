@@ -1,0 +1,5 @@
+/*FOR con salto negativo*/
+n := 0;
+for i in (6,1,-2) do
+  n := n + i
+end

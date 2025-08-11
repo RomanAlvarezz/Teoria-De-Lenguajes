@@ -1,0 +1,6 @@
+func sumoUno (N) {
+    a := N + 1
+    return a
+};
+
+x := sumoUno(5)

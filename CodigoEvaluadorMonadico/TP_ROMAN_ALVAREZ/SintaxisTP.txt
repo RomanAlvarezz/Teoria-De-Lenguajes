@@ -1,0 +1,139 @@
+=========== FORIN ===========
+
+SINTAXIS CONCRETA
+comm ::= ... | 'for' var 'in' '(' intExpList ')' 'do' comm 'end'
+intExpList ::= intExp ',' intExpList | intExp
+
+SINTAXIS ABSTRACTA
+comm ::= ... | ForIn Variable IntExpList Comm
+IntExpList ::= IntExp | IntExp IntExpList
+
+AST(HASKELL)
+data Comm = ... | ForIn Variable [IntExp] Comm
+
+REGLA DE EVALUACION
+
+Para FORIN con tupla de 2 elementos
+
+FORIN FINAL
+⟨e1, σ⟩ ⇓intexp n1     ⟨e2, σ⟩ ⇓intexp n2     n1 > n2
+———————————————————————————————————————————————————————
+⟨for x in (e1, e2) do c end, σ⟩ ⇝ ⟨skip, σ⟩
+
+FORIN RECURSIVO
+⟨e1, σ⟩ ⇓intexp n1     ⟨e2, σ⟩ ⇓intexp n2     n1 ≤ n2
+———————————————————————————————————————————————————————————————————————————————
+⟨for x in (e1, e2) do c end, σ⟩ ⇝ ⟨x := n1 ; c ; for x in (n1+1, n2) do c end, σ⟩
+
+Para FORIN con tupla de 3 elementos
+
+FORIN FINAL STEP POSITIVO
+⟨e1, σ⟩ ⇓intexp n1     ⟨e2, σ⟩ ⇓intexp n2     ⟨e3, σ⟩ ⇓intexp s     s > 0     n1 > n2
+———————————————————————————————————————————————————————————————————————————————————
+⟨for x in (e1, e2,e3) do c end, σ⟩ ⇝ ⟨skip, σ⟩
+
+FORIN FINAL STEP NEGATIVO
+⟨e1, σ⟩ ⇓intexp n1     ⟨e2, σ⟩ ⇓intexp n2     ⟨e3, σ⟩ ⇓intexp s     s < 0     n1 < n2
+———————————————————————————————————————————————————————————————————————————————————
+⟨for x in (e1, e2, e3) do c end, σ⟩ ⇝ ⟨skip, σ⟩
+
+FORIN RECURSIVO
+⟨e1, σ⟩ ⇓intexp n1     ⟨e2, σ⟩ ⇓intexp n2     ⟨e3, σ⟩ ⇓intexp s     (s > 0 && n1 ≤ n2) || (s < 0 && n1 ≥ n2)
+———————————————————————————————————————————————————————————————————————————————————————————————————————————
+⟨for x in (e1, e2, e3) do c end, σ⟩ ⇝ ⟨x := n1 ; c ; for x in (n1+s, e2, e3) do c end, σ⟩
+
+
+=========== TUPLAS anidadas de N elementos ===========
+
+SINTAXIS CONCRETA
+intExp ::= ... 
+         | '(' intExpList ')'
+         | 'swap' intExp
+         | 'fst' intExp
+         | 'snd' intExp
+         | var
+
+intExpList ::= intExp ',' intExpList | intExp
+
+SINTAXIS ASBTRACTA
+intExp ::= ... 
+         | Tup IntExpList
+         | Swap IntExp
+         | Fst IntExp
+         | Snd IntExp
+         | Var Variable
+
+IntExpList ::= IntExp | IntExp IntExpList
+
+AST(HASKELL)
+data IntExp = ...
+  	        | Tup [IntExp]
+            | Swap IntExp
+            | Fst IntExp
+            | Snd IntExp
+            | Var Variable
+
+REGLAS DE EVALUACION
+
+ASIGNACION DE TUPLAS
+⟨e, σ⟩ ⇓intexp (n1, n2, ..., nₖ)
+———————————————————————————————
+⟨x := e, σ⟩ ⇝ ⟨skip, σ[x ↦ n1]⟩
+
+Se mantiene la regla original ASS para expresiones que son un número.
+
+FST
+⟨e, σ⟩ ⇓intexp (n1, n2)
+———————————————————————
+⟨fst e, σ⟩ ⇓intexp n1
+
+SND
+⟨e, σ⟩ ⇓intexp (n1, n2)
+———————————————————————
+⟨snd e, σ⟩ ⇓intexp n2
+
+SWAP
+⟨e, σ⟩ ⇓intexp (n1, n2)
+—————————————————————————————
+⟨swap e, σ⟩ ⇓intexp (n2, n1)
+
+
+ACLARACIONES: 
+-En este caso se permiten tuplas anidadas y de mas de 2 elementos.
+-Los comandos FST,SND y SWAP solo se aplican a tuplas de 2 elementos. 
+-El criterio que voy a usar es: el estado almacena únicamente enteros, por lo tanto cuando se evalúan 
+tuplas, sólo se conserva el primer valor de la tupla. No es posible usar variables como tuplas.
+Ejemplo: "x:=((3+3),2,3)" , en la variable x se guarda 6.
+
+=========== FUNC ===========
+
+SINTAXIS CONCRETA
+intExp ::= ... | id '(' intExpList ')'
+
+intExpList ::= intExp | intExp ',' intExpList
+
+comm ::= ... | 'func' id '(' params ')' '{' comm 'return' intExp '}'
+
+params ::= id | id ',' params
+
+SINTAXIS ASBTRACTA
+Intexp ::= ... | FuncCall id IntExpList
+
+IntExpList ::= IntExp | IntExp IntExpList
+
+Comm ::= ... | FuncDef Id Params Comm IntExp
+
+Params ::= id | id Params
+
+AST(HASKELL)
+data IntExp = ... | FuncCall String [IntExp] 
+
+data Comm = ... | FuncDef String [Variable] Comm IntExp
+
+ACLARACIÓN: 
+- Los "id" serian los nombres/identificadores de las funciones.
+- No lleva reglas de evaluacion porque el preprocesador(que va antes del evaluador) se encarga de la 
+implementacion de funciones declaradas. Este preprocesador se encagará de incrustar un ast en cada lugar del arbol
+principal donde aparezca una llamada a una funcion (FuncCall). El ast que se pegue sera el siguiente:
+Seq (declaracion de parametros como variables) (Seq (cuerpo de funcion) (Let var retorno de la funcion)).
+Luego el evaluador se encargara de borrar del estado las variables que no son globales.

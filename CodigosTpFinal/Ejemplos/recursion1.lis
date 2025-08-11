@@ -1,0 +1,7 @@
+func recursion1 (n) {
+    ans := 0;
+    if n = 0 then ans := 1 else ans := recursion1(n-1) end
+    return ans
+};
+
+a := recursion1(10) 
